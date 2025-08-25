@@ -1,0 +1,162 @@
+# Ngrok Deployment Setup for Heart Disease Prediction App
+
+## Prerequisites
+1. Install ngrok: https://ngrok.com/download
+2. Create ngrok account and get auth token
+3. Install Python dependencies from requirements.txt
+
+## Setup Instructions
+
+### 1. Install Ngrok
+```bash
+# Download and install ngrok from https://ngrok.com/
+# Add ngrok to your system PATH
+```
+
+### 2. Authenticate Ngrok
+```bash
+ngrok config add-authtoken YOUR_AUTH_TOKEN_HERE
+```
+
+### 3. Install Dependencies
+```bash
+pip install -r ../requirements.txt
+```
+
+### 4. Run the Streamlit App
+```bash
+# Navigate to the ui directory
+cd ui
+
+# Run the Streamlit app
+streamlit run app.py --server.port 8501
+```
+
+### 5. Deploy with Ngrok (in a separate terminal)
+```bash
+# Create a public tunnel to your local Streamlit app
+ngrok http 8501
+```
+
+## Ngrok Commands
+
+### Basic Deployment
+```bash
+ngrok http 8501
+```
+
+### With Custom Subdomain (requires paid plan)
+```bash
+ngrok http 8501 --subdomain=heart-disease-prediction
+```
+
+### With Basic Authentication
+```bash
+ngrok http 8501 --basic-auth="username:password"
+```
+
+### With HTTPS Only
+```bash
+ngrok http 8501 --scheme=https
+```
+
+## Environment Variables (Optional)
+Create a .env file with:
+```
+NGROK_AUTH_TOKEN=your_auth_token_here
+STREAMLIT_SERVER_PORT=8501
+```
+
+## Deployment Script
+You can create a batch file (Windows) or shell script (Linux/Mac) to automate deployment:
+
+### Windows (deploy.bat)
+```batch
+@echo off
+echo Starting Heart Disease Prediction App...
+cd ui
+start "Streamlit App" streamlit run app.py --server.port 8501
+timeout /t 5
+echo Starting Ngrok tunnel...
+ngrok http 8501
+```
+
+### Linux/Mac (deploy.sh)
+```bash
+#!/bin/bash
+echo "Starting Heart Disease Prediction App..."
+cd ui
+streamlit run app.py --server.port 8501 &
+sleep 5
+echo "Starting Ngrok tunnel..."
+ngrok http 8501
+```
+
+## Accessing the Application
+After running ngrok, you will see output similar to:
+```
+ngrok by @inconshreveable
+
+Session Status                online
+Account                       your-account@email.com
+Version                       3.x.x
+Region                        United States (us)
+Forwarding                    https://abc123.ngrok.io -> http://localhost:8501
+Forwarding                    http://abc123.ngrok.io -> http://localhost:8501
+
+Connections                   ttl     opn     rt1     rt5     p50     p90
+                              0       0       0.00    0.00    0.00    0.00
+```
+
+Your app will be accessible at: https://abc123.ngrok.io
+
+## Security Considerations
+1. **Data Privacy**: Ensure no sensitive patient data is stored or transmitted insecurely
+2. **Authentication**: Consider adding user authentication for production use
+3. **HTTPS**: Always use HTTPS tunnels for medical applications
+4. **Access Control**: Implement proper access controls and logging
+5. **Compliance**: Ensure compliance with healthcare data regulations (HIPAA, GDPR, etc.)
+
+## Production Deployment Alternatives
+For production deployment, consider:
+1. **Cloud Platforms**: AWS, Google Cloud, Azure
+2. **Container Deployment**: Docker with Kubernetes
+3. **Dedicated Hosting**: VPS or dedicated servers
+4. **Streamlit Cloud**: Direct deployment to Streamlit's cloud platform
+
+## Troubleshooting
+
+### Common Issues:
+1. **Port Already in Use**: Change the port number (e.g., 8502, 8503)
+2. **Ngrok Not Found**: Ensure ngrok is in your system PATH
+3. **Model Not Loading**: Check file paths in app.py
+4. **Dependencies Missing**: Install all packages from requirements.txt
+
+### Solutions:
+```bash
+# Check if port is in use
+netstat -an | grep 8501
+
+# Kill process using port
+kill $(lsof -t -i:8501)
+
+# Run on different port
+streamlit run app.py --server.port 8502
+ngrok http 8502
+```
+
+## Monitoring and Logs
+- Streamlit logs: Available in terminal running the app
+- Ngrok logs: Available in ngrok web interface (http://localhost:4040)
+- Application logs: Implement custom logging as needed
+
+## Performance Optimization
+1. **Caching**: Use @st.cache_data and @st.cache_resource decorators
+2. **Model Loading**: Load models once at startup
+3. **Data Processing**: Optimize data processing functions
+4. **UI Response**: Minimize computation in UI threads
+
+## Documentation Links
+- Streamlit Documentation: https://docs.streamlit.io/
+- Ngrok Documentation: https://ngrok.com/docs/
+- Deployment Best Practices: https://docs.streamlit.io/deploy/

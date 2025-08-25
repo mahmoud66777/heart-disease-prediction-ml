@@ -1,0 +1,5 @@
+Model,Accuracy,Filename
+Random Forest,0.8666666666666667,models/random_forest_model.pkl
+Logistic Regression,0.8333333333333334,models/logistic_regression_model.pkl
+Decision Tree,0.6833333333333333,models/decision_tree_model.pkl
+SVM,0.85,models/svm_model.pkl
